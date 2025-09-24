@@ -25,10 +25,26 @@ const port = 4000;
 // Create HTTP server and Socket.IO instance
 import http from 'http';
 const server = http.createServer(app);
+// In development accept any localhost origin (any port) to avoid dev-port mismatches.
 const io = new SocketIOServer(server, {
     cors: {
-        origin: ['http://localhost:5173', 'http://localhost:5174'],
-        methods: ['GET', 'POST'],
+        origin: (origin, callback) => {
+            // allow requests with no origin (mobile apps, curl)
+            if (!origin) return callback(null, true);
+            try {
+                const url = new URL(origin);
+                // Accept localhost and 127.0.0.1 on any port during development
+                if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return callback(null, true);
+            } catch (e) {
+                // If URL parsing fails, fall back to strict match below
+            }
+            // Fallback to specific allowed list if needed
+            const allowed = ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5176'];
+            if (allowed.includes(origin)) return callback(null, true);
+            const msg = 'Origin not allowed by CORS';
+            return callback(new Error(msg), false);
+        },
+        methods: ['GET', 'POST', 'OPTIONS'],
         credentials: true
     }
 });
@@ -55,10 +71,21 @@ io.on('connection', (socket) => {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Configure CORS properly
+// Configure CORS properly - allow any localhost origin during development to avoid dev-port mismatches
 const corsOptions = {
-    origin: ['http://localhost:5173', 'http://localhost:5174'], // Frontend & admin origins
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], // Added PATCH for report resolution/status updates
+    origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        try {
+            const url = new URL(origin);
+            if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return callback(null, true);
+        } catch (e) {
+            // ignore parse errors
+        }
+        const allowed = ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5176'];
+        if (allowed.includes(origin)) return callback(null, true);
+        return callback(new Error('Not allowed by CORS'), false);
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
     maxAge: 86400

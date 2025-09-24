@@ -16,6 +16,7 @@ const PropertyDetailPage = () => {
     const [property, setProperty] = useState(null);
     const [loading, setLoading] = useState(true);
     const { userRole } = useContext(AuthContext);
+    const currentUserId = localStorage.getItem('user_id') || null;
  
 
     useEffect(() => {
@@ -256,13 +257,13 @@ const PropertyDetailPage = () => {
                                                                                                     className="contact-btn"
                                                                                                     onClick={() => {
                                                                                                         if (property.landlordProfile) {
-                                                                                                            console.log('Contact Owner clicked. landlordProfile:', property.landlordProfile);
+                                                                                                            console.log('Message Landlord clicked. landlordProfile:', property.landlordProfile);
                                                                                                             const ownerId = property.landlordProfile.id || property.landlordProfile._id;
                                                                                                             if (!ownerId) {
                                                                                                                 toast.error('Owner user ID not found.');
                                                                                                                 return;
                                                                                                             }
-                                                                                                            // Determine user role for correct messages page
+                                                                                                            // Determine user role for correct action
                                                                                                             const role = localStorage.getItem('user_role');
                                                                                                             if (role === 'landlord') {
                                                                                                                 navigate(`/landlord/messages?user=${ownerId}`);
@@ -274,7 +275,7 @@ const PropertyDetailPage = () => {
                                                                                                         }
                                                                                                     }}
                                                                                                 >
-                                                                                                    Contact Owner
+                                                                                                    Message Landlord
                                                                                                 </button>
  
                     </div>

@@ -3,6 +3,7 @@ import MapPage from "./pages/MapPage/MapPage";
 import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import AuthProvider from "./context/AuthContext"; // Import AuthProvider
+import { SocketProvider } from './context/SocketContext';
 
 // Pages
 import HomePage from "./pages/HomePage/HomePage";
@@ -142,9 +143,11 @@ const AppContent = () => {
 function App() {
     return (
         <AuthProvider> {/* ✅ Wrap entire app with AuthProvider */}
-            <Router>
-                <AppContent />
-            </Router>
+            <SocketProvider>
+              <Router>
+                  <AppContent />
+              </Router>
+            </SocketProvider>
         </AuthProvider>
     );
 }

@@ -28,6 +28,19 @@ const router = express.Router();
 // Admin routes
 router.get("/", protect, roleCheck("admin"), getUsers);
 
+// Get current user's data
+router.get("/me", protect, async (req, res) => {
+    try {
+        const user = await (await import('../models/User.js')).default.findById(req.user.id).select('-password -tokens');
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        res.json(user);
+    } catch (err) {
+        res.status(500).json({ message: 'Error fetching user data', error: err.message });
+    }
+});
+
 // All users (for messaging, accessible to tenant/landlord)
 router.get("/all", protect, (req, res, next) => {
     // Only allow tenant or landlord
